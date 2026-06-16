@@ -7,6 +7,11 @@ const ALLOW_USER_API_KEY = false;
 // Flip to true to show the settings gear icon and model picker
 const SHOW_SETTINGS = false;
 
+function apiUrl(path) {
+  const base = (window.APP_CONFIG?.apiBaseUrl || '').replace(/\/$/, '');
+  return base ? `${base}${path}` : path;
+}
+
 const state = {
   activeTab: 'dashboard',
   isAnalyzing: false,
@@ -340,7 +345,7 @@ function canRunValidation() {
 
 async function fetchServerConfig() {
   try {
-    const response = await fetch('/api/config');
+    const response = await fetch(apiUrl('/api/config'));
     if (!response.ok) return;
     const config = await response.json();
     state.serverProvidesKey = Boolean(config.hasServerKey);
@@ -714,7 +719,7 @@ function parseMarkdownToHtml(md) {
 
 // Post helper for cleaner async requests
 async function postAgentRequest(endpoint, body) {
-  const response = await fetch(endpoint, {
+  const response = await fetch(apiUrl(endpoint), {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(body)
