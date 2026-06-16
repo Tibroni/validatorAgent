@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>validatorAgent - Dashboard</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="index.css">
+  <!-- Markdown parser for high-fidelity report rendering -->
+  <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+</head>
+<body>
+  <div class="app-container">
+    <!-- Sidebar / Navigation -->
+    <aside class="sidebar">
+      <a href="index.html" class="logo-area" style="text-decoration: none; color: inherit;">
+        <div class="logo-glow"></div>
+        <svg class="logo-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/>
+        </svg>
+        <span class="logo-text">validator<span>Agent</span></span>
+      </a>
+
+      <nav class="sidebar-nav" id="history-container" style="display: flex; flex-direction: column; flex-grow: 1; min-height: 0; gap: 8px;">
+        <a href="#" class="nav-item active" id="nav-dashboard" style="margin-bottom: 12px;">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="nav-icon" style="width: 16px; height: 16px;"><rect x="3" y="3" width="7" height="7"></rect><rect x="14" y="3" width="7" height="7"></rect><rect x="14" y="14" width="7" height="7"></rect><rect x="3" y="14" width="7" height="7"></rect></svg>
+          Validator Dashboard
+        </a>
+        <div class="sidebar-header" style="font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.05em; color: var(--text-secondary); margin-bottom: 12px; padding-left: 12px; font-weight: 600;">Validation History</div>
+        <div id="history-items" style="display: flex; flex-direction: column; gap: 6px; overflow-y: auto; flex-grow: 1; min-height: 0; padding-right: 4px;">
+          <!-- Loaded dynamically -->
+        </div>
+      </nav>
+
+      <div class="agent-status-panel">
+        <div class="status-header">
+          <div class="pulse-indicator active"></div>
+          <span>Agent Node: Active</span>
+        </div>
+        <p class="status-description">Listening to validation queues. Ready to analyze market models.</p>
+      </div>
+    </aside>
+
+    <!-- Main Content Area -->
+    <main class="main-content">
+      <!-- Top Bar -->
+      <header class="topbar">
+        <button id="mobile-menu-btn" class="mobile-menu-toggle btn-secondary-icon" title="Open Menu" style="display: none; margin-right: 12px; flex-shrink: 0; width: 34px; height: 34px; border-radius: 50%;">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width: 18px; height: 18px;"><line x1="3" y1="12" x2="21" y2="12"></line><line x1="3" y1="6" x2="21" y2="6"></line><line x1="3" y1="18" x2="21" y2="18"></line></svg>
+        </button>
+        <div class="search-bar-container">
+          <input type="text" id="startup-input" value="" placeholder="Enter your startup idea..." autocomplete="off">
+          <button id="run-btn" class="btn-primary">
+            <span>Run Validation</span>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" class="btn-icon"><line x1="22" y1="2" x2="11" y2="13"></line><polygon points="22 2 15 22 11 13 2 9 22 2"></polygon></svg>
+          </button>
+        </div>
+        <div class="header-controls">
+          <button id="settings-btn" class="btn-secondary-icon" title="Settings">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="settings-icon-svg"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg>
+          </button>
+          <div class="system-time" id="clock">--:--:--</div>
+        </div>
+      </header>
+
+      <!-- Dashboard View -->
+      <div id="dashboard-view" class="tab-view active">
+        <!-- Validation Progress (Simulation Console) -->
+        <section class="console-section" id="console-section">
+          <div class="panel-header">
+            <h3 class="panel-title">Agent Execution Console</h3>
+            <span class="console-status" id="console-status" style="display: none;"></span>
+          </div>
+          <div class="console-body">
+            <div class="console-log-wrapper" id="console-log" style="border-radius: 8px 8px 0 0; margin-bottom: 0;">
+              <!-- Logs injected here -->
+            </div>
+            <div class="console-loading-status hidden" id="console-loading-status">
+              <div class="spinner"></div>
+              <span id="thinking-step-text"></span>
+            </div>
+          </div>
+        </section>
+
+        <!-- Main Dashboard Grid -->
+        <div class="dashboard-grid">
+          <!-- Market Sizing Model -->
+          <section class="dashboard-panel col-span-4" id="market-panel">
+            <div class="panel-header">
+              <h3 class="panel-title">Market Sizing Model (TAM / SAM / SOM)</h3>
+              <span class="badge badge-success">High Potential</span>
+            </div>
+            <div class="panel-body market-sizing-container">
+              <div class="market-circles-visual">
+                <svg class="market-circles-svg" viewBox="0 0 300 300">
+                  <circle cx="150" cy="150" r="0" class="circle-tam" />
+                  <circle cx="150" cy="150" r="0" class="circle-sam" />
+                  <circle cx="150" cy="150" r="0" class="circle-som" />
+                  <!-- Texts -->
+                  <text x="150" y="45" text-anchor="middle" class="label-tam">TAM</text>
+                  <text x="150" y="85" text-anchor="middle" class="label-sam">SAM</text>
+                  <text x="150" y="145" text-anchor="middle" class="label-som">SOM</text>
+                </svg>
+              </div>
+              <div class="market-legend">
+                <div class="legend-item">
+                  <span class="legend-color color-tam"></span>
+                  <div class="legend-info">
+                    <h4>TAM</h4>
+                    <p>Calculated after validation runs.</p>
+                  </div>
+                </div>
+                <div class="legend-item">
+                  <span class="legend-color color-sam"></span>
+                  <div class="legend-info">
+                    <h4>SAM</h4>
+                    <p>Calculated after validation runs.</p>
+                  </div>
+                </div>
+                <div class="legend-item">
+                  <span class="legend-color color-som"></span>
+                  <div class="legend-info">
+                    <h4>SOM</h4>
+                    <p>Calculated after validation runs.</p>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <!-- Competitor Analysis Matrix -->
+          <section class="dashboard-panel col-span-4" id="competitors-panel">
+            <div class="panel-header">
+              <h3 class="panel-title">Competitor Comparison Matrix</h3>
+            </div>
+            <div class="panel-body table-responsive">
+              <table class="comparison-table">
+                <thead>
+                  <tr>
+                    <th>Platform</th>
+                    <th>Response Latency</th>
+                    <th>POS Integration</th>
+                    <th>Brand Voice Styling</th>
+                    <th>Primary Target</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td colspan="5" style="text-align: center; color: var(--text-muted); padding: 30px;">
+                      Awaiting startup validation run...
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </section>
+
+          <!-- Detailed Validation Report -->
+          <section class="dashboard-panel col-span-4" id="report-panel" style="margin-top: 10px;">
+            <div class="panel-header" style="display: flex; justify-content: space-between; align-items: center; width: 100%;">
+              <h3 class="panel-title">Detailed Validation Report (including MVP Technical Roadmap)</h3>
+              <div class="dropdown" style="position: relative; display: inline-block;" id="download-dropdown-container">
+                <button id="download-btn" class="btn-primary" style="background-color: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.1); color: var(--text-primary); padding: 5px 12px; border-radius: 980px; font-size: 0.75rem; font-weight: 500; display: inline-flex; align-items: center; gap: 6px; cursor: pointer; height: 28px; transition: var(--transition-smooth);">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" style="width: 12px; height: 12px;"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg>
+                  <span>Download</span>
+                </button>
+                <div id="download-dropdown-menu" class="hidden" style="position: absolute; right: 0; top: 34px; background-color: #1c1c1e; border: 1px solid rgba(255,255,255,0.1); border-radius: 8px; box-shadow: var(--glass-shadow); z-index: 100; min-width: 150px; overflow: hidden; display: flex; flex-direction: column; padding: 4px;">
+                  <button id="download-pdf-opt" style="background: transparent; border: none; color: white; padding: 8px 12px; text-align: left; font-size: 0.78rem; cursor: pointer; border-radius: 6px; transition: var(--transition-smooth); display: flex; align-items: center; gap: 8px;" onmouseover="this.style.backgroundColor='var(--accent-blue)'" onmouseout="this.style.backgroundColor='transparent'">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width: 12px; height: 12px;"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline></svg>
+                    PDF Document
+                  </button>
+                  <button id="download-txt-opt" style="background: transparent; border: none; color: white; padding: 8px 12px; text-align: left; font-size: 0.78rem; cursor: pointer; border-radius: 6px; transition: var(--transition-smooth); display: flex; align-items: center; gap: 8px;" onmouseover="this.style.backgroundColor='var(--accent-blue)'" onmouseout="this.style.backgroundColor='transparent'">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width: 12px; height: 12px;"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line></svg>
+                    Text File (.txt)
+                  </button>
+                </div>
+              </div>
+            </div>
+            <div class="panel-body report-container" style="background: transparent; border: none; padding: 20px 24px; max-width: 100%; box-shadow: none;">
+              <div class="report-header">
+                <h2>Awaiting Validation Report</h2>
+                <p>Runs on demand when validation is executed.</p>
+              </div>
+              <div class="report-body" id="report-markdown-content" style="margin-top: 20px;">
+                <div class="empty-report-state" style="text-align: center; padding: 60px 20px; color: var(--text-secondary);">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" style="width: 64px; height: 64px; margin-bottom: 20px; color: var(--text-muted); display: inline-block;">
+                    <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                    <polyline points="14 2 14 8 20 8"></polyline>
+                  </svg>
+                  <h3 style="font-family: var(--font-display); font-size: 1.25rem; font-weight: 600; margin-bottom: 8px;">No Report Generated</h3>
+                  <p style="font-size: 0.875rem; color: var(--text-muted); max-width: 360px; margin: 0 auto;">
+                    Enter a startup idea in the search bar above and click "Run Validation" to trigger the autonomous analysis.
+                  </p>
+                </div>
+              </div>
+            </div>
+          </section>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <!-- Settings Dialog Overlay -->
+  <dialog id="settings-dialog" class="settings-modal">
+    <div class="modal-header">
+      <h3>Settings</h3>
+      <button id="close-settings-x" class="btn-close">&times;</button>
+    </div>
+    <div class="modal-body">
+      <div id="server-key-notice" class="modal-alert success hidden" style="margin-bottom: 16px;">
+        API key is managed by the server. Choose a model below.
+      </div>
+      <div class="input-group" id="api-key-group">
+        <label for="api-key-input">OpenAI API Key</label>
+        <input type="password" id="api-key-input" placeholder="sk-proj-..." autocomplete="off">
+        <span class="input-hint">Required for local dev unless OPENAI_API_KEY is set in your server .env file.</span>
+      </div>
+      <div class="input-group">
+        <label for="model-select">GPT Model</label>
+        <select id="model-select">
+          <option value="gpt-4o-mini" selected>gpt-4o-mini (Recommended - Faster & Cheaper)</option>
+          <option value="gpt-4o">gpt-4o (High-fidelity analysis)</option>
+        </select>
+      </div>
+      <!-- Success/Error alert inside modal -->
+      <div id="settings-alert" class="modal-alert hidden"></div>
+    </div>
+    <div class="modal-footer">
+      <button id="save-settings-btn" class="btn-primary">Save Settings</button>
+      <button id="close-settings-btn" class="btn-secondary">Close</button>
+    </div>
+  </dialog>
+
+  <!-- Notification Toast -->
+  <div id="toast" class="toast hidden"></div>
+
+  <!-- Mobile Sidebar Backdrop Overlay -->
+  <div id="sidebar-overlay" class="sidebar-overlay hidden"></div>
+
+  <script src="app.js"></script>
+</body>
+</html>
